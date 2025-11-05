@@ -1,0 +1,39 @@
+{
+  "name": "products-command-service",
+  "version": "1.0.0",
+  "description": "Products Command Service - gRPC microservice for product creation",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "proto:generate": "grpc_tools_node_protoc --js_out=import_style=commonjs,binary:./src/generated --grpc_out=grpc_js:./src/generated --ts_out=grpc_js:./src/generated --proto_path=../ ../products.proto",
+    "proto:generate:docker": "grpc_tools_node_protoc --js_out=import_style=commonjs,binary:./src/generated --grpc_out=grpc_js:./src/generated --ts_out=grpc_js:./src/generated --proto_path=./ ./products.proto",
+    "test": "jest --runInBand",
+    "test:integration": "jest --runInBand --testPathPattern=integration",
+    "test:unit": "jest --runInBand --testPathPattern=unit"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.9.0",
+    "@grpc/proto-loader": "^0.7.0",
+    "google-protobuf": "^3.21.0",
+    "pg": "^8.11.0",
+    "kafkajs": "^2.2.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.10.0",
+    "@types/uuid": "^9.0.0",
+    "@types/jest": "^29.5.0",
+    "grpc-tools": "^1.12.0",
+    "grpc_tools_node_protoc_ts": "^5.3.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": ["grpc", "microservice", "products", "cqrs"],
+  "author": "",
+  "license": "ISC"
+}

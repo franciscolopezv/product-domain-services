@@ -1,0 +1,1 @@
+export { CreateProductCommandHandler, CreateProductCommandData, CreateProductResult } from './create-product-handler';
