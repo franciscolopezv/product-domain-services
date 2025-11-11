@@ -1,0 +1,24 @@
+services:
+  # Database Migration Runner
+  db-migrations:
+    build:
+      context: ./migrations
+      dockerfile: Dockerfile
+    container_name: products-db-migrations
+    environment:
+      - POSTGRES_HOST=${DB_HOST:-postgres}
+      - POSTGRES_PORT=${DB_PORT:-5432}
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
+      - POSTGRES_DB=${DB_NAME:-postgres}
+    networks:
+      - platform-infrastructure
+    restart: "no"
+    profiles:
+      - migrations
+
+networks:
+  platform-infrastructure:
+    name: platform-infrastructure
+    driver: bridge
+    external: true

@@ -41,3 +41,9 @@ services:
 
 volumes:
   postgres_dev_data:
+
+networks:
+  platform-infrastructure:
+    name: platform-infrastructure
+    driver: bridge
+    external: true

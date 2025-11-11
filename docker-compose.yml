@@ -1,91 +1,91 @@
 services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: products-postgres
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: products-postgres
+  #   environment:
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #     POSTGRES_DB: postgres
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #     - ./scripts/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U postgres"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
-  # Zookeeper for Kafka
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.4.0
-    container_name: products-zookeeper
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-    ports:
-      - "2181:2181"
-    healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "2181"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # # Zookeeper for Kafka
+  # zookeeper:
+  #   image: confluentinc/cp-zookeeper:7.4.0
+  #   container_name: products-zookeeper
+  #   environment:
+  #     ZOOKEEPER_CLIENT_PORT: 2181
+  #     ZOOKEEPER_TICK_TIME: 2000
+  #   ports:
+  #     - "2181:2181"
+  #   healthcheck:
+  #     test: ["CMD", "nc", "-z", "localhost", "2181"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
-  # Kafka
-  kafka:
-    image: confluentinc/cp-kafka:7.4.0
-    container_name: products-kafka
-    depends_on:
-      zookeeper:
-        condition: service_healthy
-    ports:
-      - "9092:9092"
-      - "9101:9101"
-    environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_JMX_PORT: 9101
-      KAFKA_JMX_HOSTNAME: localhost
-    healthcheck:
-      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
+  # # Kafka
+  # kafka:
+  #   image: confluentinc/cp-kafka:7.4.0
+  #   container_name: products-kafka
+  #   depends_on:
+  #     zookeeper:
+  #       condition: service_healthy
+  #   ports:
+  #     - "9092:9092"
+  #     - "9101:9101"
+  #   environment:
+  #     KAFKA_BROKER_ID: 1
+  #     KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+  #     KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+  #     KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+  #     KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  #     KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  #     KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+  #     KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  #     KAFKA_JMX_PORT: 9101
+  #     KAFKA_JMX_HOSTNAME: localhost
+  #   healthcheck:
+  #     test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 5
 
-  # Kafka topic initialization
-  kafka-init:
-    image: confluentinc/cp-kafka:7.4.0
-    container_name: products-kafka-init
-    depends_on:
-      kafka:
-        condition: service_healthy
-    command: >
-      bash -c "
-        echo 'Creating Kafka topics...'
-        kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic products_events --partitions 3 --replication-factor 1
-        echo 'Kafka topics created successfully'
-      "
+  # # Kafka topic initialization
+  # kafka-init:
+  #   image: confluentinc/cp-kafka:7.4.0
+  #   container_name: products-kafka-init
+  #   depends_on:
+  #     kafka:
+  #       condition: service_healthy
+  #   command: >
+  #     bash -c "
+  #       echo 'Creating Kafka topics...'
+  #       kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic products_events --partitions 3 --replication-factor 1
+  #       echo 'Kafka topics created successfully'
+  #     "
 
-  # Kafka UI for development
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: products-kafka-ui
-    depends_on:
-      kafka:
-        condition: service_healthy
-    ports:
-      - "8081:8080"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
-      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+  # # Kafka UI for development
+  # kafka-ui:
+  #   image: provectuslabs/kafka-ui:latest
+  #   container_name: products-kafka-ui
+  #   depends_on:
+  #     kafka:
+  #       condition: service_healthy
+  #   ports:
+  #     - "8081:8080"
+  #   environment:
+  #     KAFKA_CLUSTERS_0_NAME: local
+  #     KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+  #     KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
 
   products-command:
     build:
@@ -94,7 +94,7 @@ services:
     container_name: products-command-service
     ports:
       - "50051:50051"
-      - "8080:8080"
+      - "8082:8080"
     environment:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/products_write_db
       - KAFKA_BROKERS=kafka:29092
@@ -104,13 +104,6 @@ services:
       - NODE_ENV=development
     env_file:
       - .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
-      kafka-init:
-        condition: service_completed_successfully
     volumes:
       - ./products-command:/app
       - /app/node_modules
@@ -121,6 +114,8 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+    networks:
+      - platform-infrastructure
 
   products-query:
     build:
@@ -128,7 +123,7 @@ services:
       dockerfile: Dockerfile
     container_name: products-query-service
     ports:
-      - "4000:4000"
+      - "4001:4000"
     environment:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/products_read_db
       - KAFKA_BROKERS=kafka:29092
@@ -136,22 +131,19 @@ services:
       - NODE_ENV=development
     env_file:
       - .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
-      kafka-init:
-        condition: service_completed_successfully
     volumes:
       - ./products-query:/app
       - /app/node_modules
     restart: unless-stopped
+    networks:
+      - platform-infrastructure
 
-volumes:
-  postgres_data:
-    driver: local
+# volumes:
+#   postgres_data:
+#     driver: local
 
 networks:
-  default:
-    name: products-network
+  platform-infrastructure:
+    name: platform-infrastructure
+    driver: bridge
+    external: true

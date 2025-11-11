@@ -35,7 +35,7 @@ async function startServer() {
 
     // Initialize and start GraphQL server
     const port = parseInt(process.env.PORT || '4000', 10);
-    const graphqlServer = new GraphQLServer(queryHandler);
+    const graphqlServer = new GraphQLServer(queryHandler, healthCheck);
     
     await graphqlServer.start(port);
 

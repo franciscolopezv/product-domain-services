@@ -83,5 +83,7 @@ services:
       start_period: 40s
 
 networks:
-  default:
-    name: products-network-light
+  platform-infrastructure:
+    name: platform-infrastructure
+    driver: bridge
+    external: true
